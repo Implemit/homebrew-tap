@@ -1,28 +1,28 @@
 class Qshift < Formula
   desc "Check servers for weak and quantum-vulnerable cryptography"
   homepage "https://qshift.implemit.com"
-  version "0.1.0"
+  version "0.1.1"
   license "Apache-2.0"
 
   on_macos do
     on_arm do
-      url "https://github.com/Implemit/qshift/releases/download/v0.1.0/qshift-0.1.0-aarch64-apple-darwin.tar.gz"
-      sha256 "917fc01b76f7f8dc3e327a40b4ed4568c903706335914137948899b86fcb9d08"
+      url "https://github.com/Implemit/qshift/releases/download/v0.1.1/qshift-0.1.1-aarch64-apple-darwin.tar.gz"
+      sha256 "9c9793f2bad89dcaa2d8b9c7945bea3ff12160fcde5315f453a42cffa60ba061"
     end
     on_intel do
-      url "https://github.com/Implemit/qshift/releases/download/v0.1.0/qshift-0.1.0-x86_64-apple-darwin.tar.gz"
-      sha256 "132187efea70dc84b310fe63b5b0507d56fed44ea0164525fcc3a10c28a9fc4a"
+      url "https://github.com/Implemit/qshift/releases/download/v0.1.1/qshift-0.1.1-x86_64-apple-darwin.tar.gz"
+      sha256 "afac0d536378fcc446c01bb6f70d39541c304980abe3395a72474d83d447c0f6"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/Implemit/qshift/releases/download/v0.1.0/qshift-0.1.0-aarch64-unknown-linux-musl.tar.gz"
-      sha256 "49fe589c825873ee6853883afaaac39380f50107799d60ef59f82ce1e002c0d0"
+      url "https://github.com/Implemit/qshift/releases/download/v0.1.1/qshift-0.1.1-aarch64-unknown-linux-musl.tar.gz"
+      sha256 "de6bc24177c15f7b051f1ba393965b9835a18305d8d7f8c2f4961a5a2d49ca1b"
     end
     on_intel do
-      url "https://github.com/Implemit/qshift/releases/download/v0.1.0/qshift-0.1.0-x86_64-unknown-linux-musl.tar.gz"
-      sha256 "1e29ba952c50084b8d5df077214d0aa2aef91a80d955de7bff37116e0bd84c6a"
+      url "https://github.com/Implemit/qshift/releases/download/v0.1.1/qshift-0.1.1-x86_64-unknown-linux-musl.tar.gz"
+      sha256 "7a5bcc73b5b4e25c4c67e030c9705024d2867d433f95ff3f8608ebfef3dcdbc5"
     end
   end
 
