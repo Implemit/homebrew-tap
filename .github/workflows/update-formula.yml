@@ -1,0 +1,61 @@
+name: update-formula
+
+# Writes Formula/qshift.rb for the latest qshift release. Checksums are used
+# only after the Sigstore signature on SHA256SUMS verifies against the
+# release workflow of Implemit/qshift at that tag.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 3 * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-formula
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with:
+          cosign-release: v3.1.6
+      - name: Latest release
+        id: rel
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! tag=$(gh release view --repo Implemit/qshift --json tagName --jq .tagName 2>err.txt); then
+            echo "::notice::No public qshift release to read: $(cat err.txt)"
+            exit 0
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          gh release download "$tag" --repo Implemit/qshift \
+            --pattern SHA256SUMS --pattern SHA256SUMS.sigstore.json --dir rel
+      - name: Verify the signed checksums
+        if: steps.rel.outputs.tag != ''
+        env:
+          TAG: ${{ steps.rel.outputs.tag }}
+        run: |
+          cosign verify-blob --bundle rel/SHA256SUMS.sigstore.json \
+            --certificate-identity "https://github.com/Implemit/qshift/.github/workflows/release.yml@refs/tags/$TAG" \
+            --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+            rel/SHA256SUMS
+      - name: Write and commit the formula
+        if: steps.rel.outputs.tag != ''
+        env:
+          TAG: ${{ steps.rel.outputs.tag }}
+        run: |
+          ./scripts/render-formula.sh "${TAG#v}" rel/SHA256SUMS > Formula/qshift.rb
+          if git diff --quiet -- Formula/qshift.rb && git ls-files --error-unmatch Formula/qshift.rb >/dev/null 2>&1; then
+            echo "Formula already at $TAG"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Formula/qshift.rb
+          git commit -m "qshift ${TAG#v}"
+          git push
