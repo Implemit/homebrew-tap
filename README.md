@@ -1,13 +1,12 @@
 # Implemit Homebrew tap
 
-Homebrew formulae for Implemit tools.
+Install Clarypt on macOS or Linux to check your servers for weak and quantum-vulnerable cryptography.
 
 ```sh
-brew install implemit/tap/qshift
+brew install implemit/tap/clarypt
+clarypt --version
 ```
 
-`qshift` checks servers for weak and quantum-vulnerable cryptography. The first release is not out yet.
+The update workflow verifies the signature on the [release checksums](https://github.com/Implemit/clarypt/releases) before generating the formula. To change the formula, edit `scripts/render-formula.sh`.
 
-Formulae here are updated by the release workflow in each tool's repository. Do not edit them by hand.
-
-Report problems at https://github.com/Implemit/qshift/issues once that repository is public, or email security@implemit.com for security issues.
+[Report an issue](https://github.com/Implemit/clarypt/issues). For security issues, email security@implemit.com.

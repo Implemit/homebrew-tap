@@ -1,8 +1,8 @@
 name: update-formula
 
-# Writes Formula/qshift.rb for the latest qshift release. Checksums are used
+# Writes Formula/clarypt.rb for the latest clarypt release. Checksums are used
 # only after the Sigstore signature on SHA256SUMS verifies against the
-# release workflow of Implemit/qshift at that tag.
+# release workflow of Implemit/clarypt at that tag.
 on:
   workflow_dispatch:
   schedule:
@@ -28,12 +28,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if ! tag=$(gh release view --repo Implemit/qshift --json tagName --jq .tagName 2>err.txt); then
-            echo "::notice::No public qshift release to read: $(cat err.txt)"
+          if ! tag=$(gh release view --repo Implemit/clarypt --json tagName --jq .tagName 2>err.txt); then
+            echo "::notice::No public clarypt release to read: $(cat err.txt)"
             exit 0
           fi
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
-          gh release download "$tag" --repo Implemit/qshift \
+          gh release download "$tag" --repo Implemit/clarypt \
             --pattern SHA256SUMS --pattern SHA256SUMS.sigstore.json --dir rel
       - name: Verify the signed checksums
         if: steps.rel.outputs.tag != ''
@@ -41,7 +41,7 @@ jobs:
           TAG: ${{ steps.rel.outputs.tag }}
         run: |
           cosign verify-blob --bundle rel/SHA256SUMS.sigstore.json \
-            --certificate-identity "https://github.com/Implemit/qshift/.github/workflows/release.yml@refs/tags/$TAG" \
+            --certificate-identity "https://github.com/Implemit/clarypt/.github/workflows/release.yml@refs/tags/$TAG" \
             --certificate-oidc-issuer https://token.actions.githubusercontent.com \
             rel/SHA256SUMS
       - name: Write and commit the formula
@@ -49,13 +49,13 @@ jobs:
         env:
           TAG: ${{ steps.rel.outputs.tag }}
         run: |
-          ./scripts/render-formula.sh "${TAG#v}" rel/SHA256SUMS > Formula/qshift.rb
-          if git diff --quiet -- Formula/qshift.rb && git ls-files --error-unmatch Formula/qshift.rb >/dev/null 2>&1; then
+          ./scripts/render-formula.sh "${TAG#v}" rel/SHA256SUMS > Formula/clarypt.rb
+          if git diff --quiet -- Formula/clarypt.rb && git ls-files --error-unmatch Formula/clarypt.rb >/dev/null 2>&1; then
             echo "Formula already at $TAG"
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add Formula/qshift.rb
-          git commit -m "qshift ${TAG#v}"
+          git add Formula/clarypt.rb
+          git commit -m "clarypt ${TAG#v}"
           git push
